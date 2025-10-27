@@ -1,0 +1,347 @@
+<html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aura | Accesorios de Mujer</title>
+    <!-- Carga de Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Carga de Font Awesome para iconos (Carrito, Corazón, Perfil) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" xintegrity="sha512-SnH5WK+bZxgPHs44uWIX+LLMDJzL38p/6d3uT558w9E76iP4z4l0U/Q/C5e4Q5G5H5D6iRz0H/A/K/Wq/C5Fp5W5Fp5W5Fp5W==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        /* Definición de colores personalizados basados en lila/púrpura */
+        :root {
+            --color-lila-fondo: #f3e8ff; /* Lila muy suave para el fondo */
+            --color-lila-claro: #d6bcfa; /* Lila claro para acentos */
+            --color-lila-acento: #a78bfa; /* Morado/Violeta para botones */
+            --color-dorado-brillo: #fcd34d; /* Dorado para destacar */
+        }
+        body {
+            background-color: var(--color-lila-fondo);
+            font-family: 'Inter', sans-serif;
+            color: #1f2937; /* Gris oscuro para el texto principal */
+        }
+        .header-lila {
+            background-color: rgba(255, 255, 255, 0.8); /* Blanco semi-transparente */
+            backdrop-filter: blur(5px);
+        }
+        .product-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(167, 139, 250, 0.4), 0 4px 6px -2px rgba(167, 139, 250, 0.2);
+        }
+        .liked .fa-heart {
+            color: #ef4444; /* Rojo para el 'Me Gusta' */
+            filter: drop-shadow(0 0 2px rgba(239, 68, 68, 0.7));
+        }
+        /* Estilo para el logo llamativo */
+        .logo-text {
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.1);
+            background: linear-gradient(45deg, var(--color-lila-acento), var(--color-dorado-brillo));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+    <script>
+        // Objeto para simular el estado del carrito y los favoritos (no persistente)
+        let cartCount = 0;
+        let likedProducts = {};
+
+        // Función para actualizar el contador del carrito en el UI
+        function updateCartCount(count) {
+            const cartCounter = document.getElementById('cart-counter');
+            cartCounter.textContent = count;
+            // Mostrar un mensaje flotante de éxito
+            showMessage('Producto añadido al carrito!', 'bg-green-500');
+        }
+
+        // Función para manejar el clic en 'Añadir al Carrito'
+        function addToCart(productId) {
+            cartCount++;
+            updateCartCount(cartCount);
+        }
+
+        // Función para manejar el clic en 'Me Gusta'
+        function toggleLike(element, productId) {
+            const isLiked = likedProducts[productId] = !likedProducts[productId];
+            
+            if (isLiked) {
+                element.classList.add('liked');
+                showMessage('Añadido a Favoritos ❤️', 'bg-red-500');
+            } else {
+                element.classList.remove('liked');
+                showMessage('Removido de Favoritos', 'bg-gray-500');
+            }
+        }
+
+        // Función para mostrar mensajes de confirmación (reemplaza a alert())
+        function showMessage(message, bgColor) {
+            const messageBox = document.getElementById('message-box');
+            messageBox.textContent = message;
+            messageBox.className = `fixed top-4 right-4 z-50 p-4 rounded-lg shadow-xl text-white ${bgColor} transition-all duration-300 transform opacity-100 translate-y-0`;
+
+            // Ocultar después de 3 segundos
+            setTimeout(() => {
+                messageBox.classList.remove('opacity-100', 'translate-y-0');
+                messageBox.classList.add('opacity-0', '-translate-y-full');
+            }, 3000);
+        }
+
+        // Inicializa el contador del carrito al cargar la página
+        document.addEventListener('DOMContentLoaded', () => {
+            updateCartCount(cartCount);
+        });
+    </script>
+</head>
+<body class="min-h-screen">
+
+    <!-- Contenedor de mensajes flotantes (reemplazo de alert()) -->
+    <div id="message-box" class="fixed top-4 right-4 z-50 p-4 rounded-lg shadow-xl text-white bg-transparent transition-all duration-300 transform opacity-0 -translate-y-full"></div>
+
+    <!-- 1. Header Fijo y Responsivo -->
+    <header class="header-lila sticky top-0 z-40 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            
+            <!-- Logo Llamativo -->
+            <div class="text-3xl font-extrabold flex items-center">
+                <i class="fas fa-gem text-xl mr-2" style="color: var(--color-dorado-brillo);"></i>
+                <span class="logo-text">Aura Accesorios</span>
+            </div>
+
+            <!-- Navegación (Oculta en móviles, se muestra en escritorio) -->
+            <nav class="hidden md:flex space-x-8 text-gray-700 font-medium">
+                <a href="#" class="hover:text-violet-600 transition duration-150">Inicio</a>
+                <a href="#" class="hover:text-violet-600 transition duration-150">Novedades</a>
+                <a href="#" class="hover:text-violet-600 transition duration-150">Collares</a>
+                <a href="#" class="hover:text-violet-600 transition duration-150">Pendientes</a>
+                <a href="#" class="hover:text-violet-600 transition duration-150">Bolsos</a>
+            </nav>
+
+            <!-- Iconos de Acción (Buscar, Me Gusta, Carrito, Perfil) -->
+            <div class="flex items-center space-x-6">
+                <button class="text-gray-600 hover:text-violet-600 transition duration-150">
+                    <i class="fas fa-search text-xl"></i>
+                </button>
+                
+                <!-- Me Gusta / Favoritos -->
+                <button class="text-gray-600 hover:text-red-500 transition duration-150 relative">
+                    <i class="fas fa-heart text-xl"></i>
+                </button>
+                
+                <!-- Carrito de Compras -->
+                <button class="text-gray-600 hover:text-violet-600 transition duration-150 relative">
+                    <i class="fas fa-shopping-cart text-xl"></i>
+                    <span id="cart-counter" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold w-5 h-5 flex items-center justify-center rounded-full">0</span>
+                </button>
+
+                <!-- Perfil de Usuario -->
+                <button class="hidden sm:block text-gray-600 hover:text-violet-600 transition duration-150">
+                    <i class="fas fa-user-circle text-xl"></i>
+                </button>
+
+                <!-- Menú móvil (solo visible en móviles) -->
+                <button class="md:hidden text-gray-600 hover:text-violet-600 transition duration-150">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- 2. Sección Principal (Hero Section) - Llamativa -->
+        <section class="relative bg-white py-20 md:py-32 shadow-lg" style="background-color: var(--color-lila-claro);">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between">
+                
+                <!-- Contenido de Texto -->
+                <div class="md:w-1/2 text-center md:text-left mb-10 md:mb-0">
+                    <h1 class="text-5xl md:text-6xl font-extrabold leading-tight" style="color: var(--color-lila-acento);">
+                        Descubre tu Brillo Interior
+                    </h1>
+                    <p class="mt-4 text-xl text-gray-700">
+                        Accesorios hechos a mano que celebran la elegancia y la feminidad moderna.
+                    </p>
+                    <button class="mt-8 px-8 py-3 bg-violet-600 text-white font-bold rounded-full shadow-lg hover:bg-violet-700 transition duration-300 transform hover:scale-105"
+                            style="background-color: var(--color-lila-acento);">
+                        Comprar Colección
+                    </button>
+                </div>
+
+                <!-- Imagen Destacada (Placeholder atractivo) -->
+                <div class="md:w-1/2 flex justify-center">
+                    <img src="https://placehold.co/400x400/a78bfa/ffffff?text=Elegancia+Pura" 
+                         alt="" 
+                         class="rounded-full shadow-2xl object-cover w-64 h-64 md:w-80 md:h-80 border-4 border-white transform rotate-3 hover:rotate-0 transition duration-500"
+                         onerror="this.onerror=null;this.src='https://placehold.co/400x400/9333ea/ffffff?text=Accesorio+Estrella';">
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Sección de Novedades (Productos) - Cuadrícula responsiva -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+            <h2 class="text-4xl font-bold text-center mb-12" style="color: var(--color-lila-acento);">Novedades Exclusivas</h2>
+
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                
+                <!-- Producto 1: Pendientes Lila (Ejemplo de Tarjeta) -->
+                <div class="product-card bg-white rounded-xl shadow-lg overflow-hidden relative">
+                    <!-- Icono de Me Gusta (Posición absoluta) -->
+                    <button onclick="toggleLike(this, 1)" class="absolute top-3 right-3 text-2xl text-gray-300 hover:text-red-500 transition z-10">
+                        <i class="fas fa-heart"></i>
+                    </button>
+                    <!-- Imagen del Producto (Placeholder) -->
+                    <img src="https://alfonsomartijoyas.com/wp-content/uploads/2023/11/AL078_1M-min.jpg" 
+                         alt="" 
+                         class="w-full h-48 object-cover object-center"
+                         onerror="this.onerror=null;this.src='https://placehold.co/600x600/a78bfa/ffffff?text=Pendientes';">
+                    
+                    <div class="p-4 text-center">
+                        <h3 class="text-lg font-semibold truncate">Pendientes Gema Lila</h3>
+                        <p class="text-gray-500 text-sm">Colección Aurora</p>
+                        <p class="mt-2 text-xl font-bold" style="color: var(--color-lila-acento);">$45.00</p>
+                        <button onclick="addToCart(1)" 
+                                class="mt-4 w-full py-2 bg-violet-500 text-white rounded-lg hover:bg-violet-600 transition duration-200">
+                            <i class="fas fa-shopping-bag mr-2"></i> Añadir al Carrito
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Producto 2: Collar Dorado -->
+                <div class="product-card bg-white rounded-xl shadow-lg overflow-hidden relative">
+                    <button onclick="toggleLike(this, 2)" class="absolute top-3 right-3 text-2xl text-gray-300 hover:text-red-500 transition z-10">
+                        <i class="fas fa-heart"></i>
+                    </button>
+                    <img src="https://i.pinimg.com/originals/97/20/75/9720758fddcd3f6b21520d38cdff6704.jpg" 
+                         alt="" 
+                         class="w-full h-48 object-cover object-center"
+                         onerror="this.onerror=null;this.src='https://placehold.co/600x600/a78bfa/ffffff?text=Collar';">
+                    <div class="p-4 text-center">
+                        <h3 class="text-lg font-semibold truncate">Collar Luna y Sol</h3>
+                        <p class="text-gray-500 text-sm">Elegancia Clásica</p>
+                        <p class="mt-2 text-xl font-bold" style="color: var(--color-lila-acento);">$79.99</p>
+                        <button onclick="addToCart(2)" 
+                                class="mt-4 w-full py-2 bg-violet-500 text-white rounded-lg hover:bg-violet-600 transition duration-200">
+                            <i class="fas fa-shopping-bag mr-2"></i> Añadir al Carrito
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Producto 3: Anillo Minimalista -->
+                <div class="product-card bg-white rounded-xl shadow-lg overflow-hidden relative">
+                    <button onclick="toggleLike(this, 3)" class="absolute top-3 right-3 text-2xl text-gray-300 hover:text-red-500 transition z-10">
+                        <i class="fas fa-heart"></i>
+                    </button>
+                    <img src="https://tse3.mm.bing.net/th/id/OIP.ajwqhXmwKMDdIsh8iE4W7gHaHa?cb=12&rs=1&pid=ImgDetMain&o=7&rm=3" 
+                         alt="" 
+                         class="w-full h-48 object-cover object-center"
+                         onerror="this.onerror=null;this.src='https://placehold.co/600x600/a78bfa/ffffff?text=Anillo';">
+                    <div class="p-4 text-center">
+                        <h3 class="text-lg font-semibold truncate">Anillo Delicado</h3>
+                        <p class="text-gray-500 text-sm">Líneas Puras</p>
+                        <p class="mt-2 text-xl font-bold" style="color: var(--color-lila-acento);">$28.50</p>
+                        <button onclick="addToCart(3)" 
+                                class="mt-4 w-full py-2 bg-violet-500 text-white rounded-lg hover:bg-violet-600 transition duration-200">
+                            <i class="fas fa-shopping-bag mr-2"></i> Añadir al Carrito
+                        </button>
+                    </div>
+                </div>
+
+                 <!-- Producto 4: Pulsera de Perlas -->
+                 <div class="product-card bg-white rounded-xl shadow-lg overflow-hidden relative">
+                    <button onclick="toggleLike(this, 4)" class="absolute top-3 right-3 text-2xl text-gray-300 hover:text-red-500 transition z-10">
+                        <i class="fas fa-heart"></i>
+                    </button>
+                    <img src="https://tse4.mm.bing.net/th/id/OIP.iyYoYUKpAZemySoT7FzprgAAAA?cb=12&rs=1&pid=ImgDetMain&o=7&rm=3" 
+                         alt="" 
+                         class="w-full h-48 object-cover object-center"
+                         onerror="this.onerror=null;this.src='https://placehold.co/600x600/a78bfa/ffffff?text=Pulsera';">
+                    <div class="p-4 text-center">
+                        <h3 class="text-lg font-semibold truncate">Pulsera Clásica</h3>
+                        <p class="text-gray-500 text-sm">Toque Atemporal</p>
+                        <p class="mt-2 text-xl font-bold" style="color: var(--color-lila-acento);">$55.00</p>
+                        <button onclick="addToCart(4)" 
+                                class="mt-4 w-full py-2 bg-violet-500 text-white rounded-lg hover:bg-violet-600 transition duration-200">
+                            <i class="fas fa-shopping-bag mr-2"></i> Añadir al Carrito
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Banner de Llamada a la Acción (Inscripción) -->
+        <section class="py-16 bg-white shadow-inner">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <h2 class="text-3xl font-bold text-gray-800">Sé la primera en conocer nuestras colecciones</h2>
+                <p class="mt-3 text-lg text-gray-600">
+                    Suscríbete a nuestro newsletter y obtén un 10% de descuento en tu primera compra.
+                </p>
+                <div class="mt-6 flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-4">
+                    <input type="email" placeholder="Tu correo electrónico" 
+                           class="w-full sm:w-80 p-3 border border-gray-300 rounded-lg focus:ring-violet-500 focus:border-violet-500">
+                    <button class="px-6 py-3 bg-gray-800 text-white font-bold rounded-lg shadow-md hover:bg-gray-700 transition duration-200">
+                        Suscribirme
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 5. Footer Elegante -->
+    <footer class="bg-gray-900 text-white pt-10 pb-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+                
+                <!-- Columna 1: Logo y Eslogan -->
+                <div>
+                    <h3 class="text-2xl font-extrabold flex items-center mb-4">
+                        <i class="fas fa-gem text-xl mr-2" style="color: var(--color-dorado-brillo);"></i>
+                        <span class="logo-text text-white">Aura</span>
+                    </h3>
+                    <p class="text-sm text-gray-400">Brillo que te inspira.</p>
+                </div>
+
+                <!-- Columna 2: Navegación -->
+                <div>
+                    <h4 class="text-lg font-semibold mb-4 text-violet-300">Navegación</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-violet-400 transition">Inicio</a></li>
+                        <li><a href="#" class="hover:text-violet-400 transition">Novedades</a></li>
+                        <li><a href="#" class="hover:text-violet-400 transition">Ofertas</a></li>
+                        <li><a href="#" class="hover:text-violet-400 transition">Mi Cuenta</a></li>
+                    </ul>
+                </div>
+
+                <!-- Columna 3: Soporte -->
+                <div>
+                    <h4 class="text-lg font-semibold mb-4 text-violet-300">Soporte</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-violet-400 transition">Contacto</a></li>
+                        <li><a href="#" class="hover:text-violet-400 transition">Envíos y Devoluciones</a></li>
+                        <li><a href="#" class="hover:text-violet-400 transition">Preguntas Frecuentes</a></li>
+                        <li><a href="#" class="hover:text-violet-400 transition">Términos y Condiciones</a></li>
+                    </ul>
+                </div>
+
+                <!-- Columna 4: Síguenos -->
+                <div>
+                    <h4 class="text-lg font-semibold mb-4 text-violet-300">Síguenos</h4>
+                    <div class="flex space-x-4 text-xl">
+                        <a href="#" class="hover:text-violet-400 transition"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="hover:text-violet-400 transition"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="hover:text-violet-400 transition"><i class="fab fa-pinterest"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Derechos de autor -->
+            <div class="mt-8 pt-4 border-t border-gray-800 text-center">
+                <p class="text-sm text-gray-500">&copy; 2024 Aura Accesorios. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>
+
